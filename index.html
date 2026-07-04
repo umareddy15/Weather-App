@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A gorgeous, ambient-themed real-time weather application powered by Open-Meteo API.">
+  <title>Skyline Weather | Ambient Dashboard</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Styles -->
+  <link rel="stylesheet" href="/style.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="weather-theme-clear-day">
+  <!-- Dynamic Ambient Background Blobs -->
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar / Favorites Panel -->
+    <aside class="sidebar glass-panel">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i data-lucide="cloud-sun" class="logo-icon"></i>
+          <span>Skyline</span>
+        </div>
+      </div>
+      
+      <div class="favorites-section">
+        <h3>Saved Locations</h3>
+        <div class="favorites-list" id="favorites-list">
+          <!-- Populated by JavaScript -->
+          <div class="no-favorites">No saved locations yet. Click the star on any city to pin it!</div>
+        </div>
+      </div>
+      
+      <div class="sidebar-footer">
+        <p>Data provided by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Bar: Search & Settings -->
+      <header class="top-bar glass-panel">
+        <div class="search-container">
+          <div class="search-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="search-input" placeholder="Search for cities..." autocomplete="off">
+            <button id="clear-search" class="clear-btn hidden" aria-label="Clear search">
+              <i data-lucide="x"></i>
+            </button>
+            <button id="locate-btn" class="action-btn" title="Detect current location">
+              <i data-lucide="locate"></i>
+            </button>
+          </div>
+          <!-- Search suggestions dropdown -->
+          <div id="search-suggestions" class="search-suggestions hidden"></div>
+        </div>
+
+        <div class="settings-controls">
+          <button id="audio-toggle-btn" class="action-btn circle-btn" title="Enable Soundscape Mode">
+            <i data-lucide="volume-x"></i>
+          </button>
+          <button id="favorite-btn" class="action-btn circle-btn" title="Save this location">
+            <i data-lucide="star"></i>
+          </button>
+          <div class="unit-toggle">
+            <span class="unit-label active" id="unit-c">°C</span>
+            <button class="toggle-slider" id="unit-toggle-btn" aria-label="Toggle Temperature Unit">
+              <span class="toggle-knob"></span>
+            </button>
+            <span class="unit-label" id="unit-f">°F</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- Error Banner -->
+        <div id="error-banner" class="error-banner glass-panel hidden">
+          <i data-lucide="alert-triangle"></i>
+          <span id="error-message">Failed to load weather data. Please try again.</span>
+          <button id="close-error" class="close-btn"><i data-lucide="x"></i></button>
+        </div>
+
+        <!-- Current Weather Core Card -->
+        <section class="card current-weather glass-panel">
+          <div class="skeleton-overlay"></div>
+          <div class="card-content">
+            <div class="weather-meta">
+              <h1 id="city-name">Loading...</h1>
+              <p id="current-date">July 4, 2026</p>
+            </div>
+            <div class="weather-primary">
+              <div class="temperature-display">
+                <span id="current-temp">--</span><span class="temp-unit">°C</span>
+              </div>
+              <div class="weather-visual">
+                <div class="weather-icon-large" id="weather-icon-main">
+                  <i data-lucide="cloud-sun"></i>
+                </div>
+                <span class="weather-description" id="weather-desc">Partly Cloudy</span>
+              </div>
+            </div>
+            <div class="weather-minmax">
+              <span>Low: <strong id="temp-min">--°</strong></span>
+              <span class="divider">|</span>
+              <span>High: <strong id="temp-max">--°</strong></span>
+              <span class="divider">|</span>
+              <span>Feels like <strong id="temp-feels">--°</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Unique Hanamkonda Heritage Card -->
+        <section id="heritage-card" class="card heritage-card glass-panel hidden">
+          <div class="card-content">
+            <div class="heritage-header">
+              <div class="heritage-title-group">
+                <h2>Hanamkonda Heritage</h2>
+                <p class="heritage-tagline">Gateway to the Kakatiya Dynasty</p>
+              </div>
+              <div class="heritage-logo">
+                <!-- Stylized SVG outline of the Kakatiya Thoranam (Heritage Arch) -->
+                <svg viewBox="0 0 100 80" width="60" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Pillars -->
+                  <path d="M 25,75 L 25,25 L 18,25 M 75,75 L 75,25 L 82,25" />
+                  <path d="M 30,75 L 30,22 M 70,75 L 70,22" />
+                  <!-- Horizontal arch bar base -->
+                  <path d="M 12,22 L 88,22" />
+                  <!-- Ornate top arch beams -->
+                  <path d="M 10,14 L 90,14" />
+                  <!-- Arch decorations -->
+                  <path d="M 20,14 L 20,22 M 80,14 L 80,22" />
+                  <!-- Curved top details -->
+                  <path d="M 35,14 Q 50,-2 65,14" />
+                  <path d="M 40,14 Q 50,4 60,14" />
+                  <circle cx="50" cy="18" r="2.5" fill="currentColor" />
+                  <!-- Base pillars support -->
+                  <rect x="22" y="70" width="11" height="5" rx="1" />
+                  <rect x="67" y="70" width="11" height="5" rx="1" />
+                </svg>
+              </div>
+            </div>
+            <div class="heritage-body">
+              <p>You are viewing <strong>Hanamkonda</strong>, a region steeped in history. Established as the capital of the medieval <strong>Kakatiya Empire</strong>, it is famous for its stunning basalt stone architecture, the legendary <strong>Thousand Pillar Temple</strong> (Rudreshwara Temple), and the majestic <strong>Warangal Fort</strong> structures.</p>
+              <div class="trivia-badge"><i data-lucide="info" class="badge-icon"></i> Home of Kakatiya sculpture & heritage</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Detailed Metrics Grid -->
+        <section class="metrics-grid">
+          <!-- Wind Card -->
+          <div class="metric-card glass-panel">
+            <div class="skeleton-overlay"></div>
+            <div class="metric-header">
+              <i data-lucide="wind"></i>
+              <span>Wind</span>
+            </div>
+            <div class="metric-value" id="wind-speed">-- km/h</div>
+            <div class="metric-footer">
+              <div class="compass-wrapper">
+                <div class="compass-arrow" id="wind-compass" style="transform: rotate(0deg);">
+                  <i data-lucide="navigation-2"></i>
+                </div>
+                <span id="wind-direction">North</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Humidity Card -->
+          <div class="metric-card glass-panel">
+            <div class="skeleton-overlay"></div>
+            <div class="metric-header">
+              <i data-lucide="droplets"></i>
+              <span>Humidity</span>
+            </div>
+            <div class="metric-value" id="humidity-value">--%</div>
+            <div class="metric-footer">
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="humidity-progress" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- UV Index Card -->
+          <div class="metric-card glass-panel">
+            <div class="skeleton-overlay"></div>
+            <div class="metric-header">
+              <i data-lucide="sun"></i>
+              <span>UV Index</span>
+            </div>
+            <div class="metric-value" id="uv-value">--</div>
+            <div class="metric-footer">
+              <span id="uv-level" class="badge">--</span>
+            </div>
+          </div>
+
+          <!-- Visibility Card -->
+          <div class="metric-card glass-panel">
+            <div class="skeleton-overlay"></div>
+            <div class="metric-header">
+              <i data-lucide="eye"></i>
+              <span>Visibility</span>
+            </div>
+            <div class="metric-value" id="visibility-value">-- km</div>
+            <div class="metric-footer">
+              <span id="visibility-status">Clear sky</span>
+            </div>
+          </div>
+
+          <!-- Pressure Card -->
+          <div class="metric-card glass-panel">
+            <div class="skeleton-overlay"></div>
+            <div class="metric-header">
+              <i data-lucide="compass"></i>
+              <span>Pressure</span>
+            </div>
+            <div class="metric-value" id="pressure-value">-- hPa</div>
+            <div class="metric-footer">
+              <span id="pressure-status">Normal</span>
+            </div>
+          </div>
+
+          <!-- Sunrise/Sunset Card -->
+          <div class="metric-card glass-panel">
+            <div class="skeleton-overlay"></div>
+            <div class="metric-header">
+              <i data-lucide="sunrise"></i>
+              <span>Sun Cycle</span>
+            </div>
+            <div class="metric-value sun-cycle-container">
+              <div class="sun-time">
+                <i data-lucide="sunrise" class="sub-icon"></i>
+                <span id="sunrise-time">--:--</span>
+              </div>
+              <div class="sun-time">
+                <i data-lucide="sunset" class="sub-icon"></i>
+                <span id="sunset-time">--:--</span>
+              </div>
+            </div>
+            <div class="metric-footer">
+              <span id="day-length">--h --m daylight</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Hourly Forecast Card -->
+        <section class="card hourly-forecast glass-panel">
+          <div class="skeleton-overlay"></div>
+          <div class="card-header">
+            <h2>Hourly Forecast</h2>
+            <p>24-hour temperature trend</p>
+          </div>
+          
+          <div class="hourly-chart-container">
+            <!-- Custom Dynamic SVG Chart -->
+            <svg id="hourly-svg-chart" viewBox="0 0 1000 120" preserveAspectRatio="none">
+              <!-- Background gradient under the curve -->
+              <defs>
+                <linearGradient id="chart-area-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(255, 255, 255, 0.2)" />
+                  <stop offset="100%" stop-color="rgba(255, 255, 255, 0)" />
+                </linearGradient>
+              </defs>
+              <path id="chart-fill-path" d="" fill="url(#chart-area-grad)"></path>
+              <path id="chart-line-path" d="" fill="none" stroke="rgba(255, 255, 255, 0.7)" stroke-width="2.5"></path>
+            </svg>
+            
+            <div class="hourly-list-wrapper" id="hourly-list">
+              <!-- Populated by JavaScript -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 7-Day Extended Forecast Card -->
+        <section class="card daily-forecast glass-panel">
+          <div class="skeleton-overlay"></div>
+          <div class="card-header">
+            <h2>7-Day Forecast</h2>
+            <p>Extended weekly weather</p>
+          </div>
+          <div class="daily-list" id="daily-list">
+            <!-- Populated by JavaScript -->
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
